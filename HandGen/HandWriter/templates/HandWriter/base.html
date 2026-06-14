@@ -1,0 +1,271 @@
+{% load static %}
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HandGen - Handwriting Studio</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Syne:wght@400;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat&family=Cookie&family=Covered+By+Your+Grace&family=Gochi+Hand&family=Great+Vibes&family=Homemade+Apple&family=Kalam:wght@300;400;700&family=Pacifico&family=Rock+Salt&family=Satisfy&display=swap" rel="stylesheet" type="text/css">
+<script id="tailwind-config">
+    tailwind.config = {
+        darkMode: "class",
+        theme: { extend: {
+            colors: {
+                "secondary": "#ebb2ff", "surface": "#111417", "primary": "#e1fdff",
+                "primary-fixed-dim": "#00dbe7", "surface-bright": "#37393d",
+                "surface-container": "#1d2023", "surface-container-highest": "#323539",
+                "on-surface": "#e1e2e7", "on-surface-variant": "#b9cacb",
+                "background": "#111417", "on-background": "#e1e2e7"
+            },
+            borderRadius: { "lg": "0.5rem", "xl": "0.75rem", "full": "9999px", "2xl": "1rem" },
+            spacing: { "gutter": "24px", "container-padding": "32px" },
+            fontFamily: {
+                "headline-md": ["Inter", "sans-serif"], "body-md": ["Inter", "sans-serif"],
+                "headline-lg": ["Inter", "sans-serif"], "label-caps": ["Inter", "sans-serif"]
+            },
+            fontSize: {
+                "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                "body-md": ["16px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "700" }],
+                "label-caps": ["12px", { "lineHeight": "1.0", "letterSpacing": "0.1em", "fontWeight": "700" }]
+            }
+        } }
+    }
+</script>
+<style>
+    body {
+        background-color: #05070A;
+        background-image:
+            radial-gradient(circle at 15% 50%, rgba(0, 219, 231, 0.05), transparent 25%),
+            radial-gradient(circle at 85% 30%, rgba(182, 0, 248, 0.05), transparent 25%);
+        background-attachment: fixed;
+        min-height: 100vh;
+    }
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .glass-input {
+        background: transparent; border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease; color: #e1e2e7;
+    }
+    .glass-input:focus {
+        outline: none; border-bottom-color: #00dbe7;
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 4px 15px -3px rgba(0, 219, 231, 0.2);
+    }
+    .slider-track {
+        -webkit-appearance: none; appearance: none; width: 100%; height: 4px;
+        background: rgba(255, 255, 255, 0.1); border-radius: 2px; outline: none;
+    }
+    .slider-track::-webkit-slider-thumb {
+        -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+        border-radius: 50%; background: #fff; cursor: pointer;
+        box-shadow: 0 0 10px rgba(0, 219, 231, 0.8); transition: transform 0.1s;
+    }
+    .slider-track::-moz-range-thumb {
+        width: 16px; height: 16px; border: none; border-radius: 50%; background: #fff;
+        cursor: pointer; box-shadow: 0 0 10px rgba(0, 219, 231, 0.8);
+    }
+    .slider-track::-webkit-slider-thumb:hover { transform: scale(1.2); }
+    .btn-primary { background: linear-gradient(135deg, #00dbe7 0%, #b600f8 100%); transition: all 0.3s ease; border: none; cursor: pointer; }
+    .btn-primary:hover { box-shadow: 0 0 20px rgba(0, 219, 231, 0.4); transform: translateY(-2px); }
+    .btn-glass {
+        background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2); transition: all 0.3s ease; cursor: pointer;
+    }
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.1); border-color: #ebb2ff; box-shadow: 0 0 15px rgba(182, 0, 248, 0.3); }
+    .toggle-checkbox:checked + .toggle-label { background-color: rgba(182, 0, 248, 0.2); }
+    .toggle-checkbox:checked + .toggle-label > span { transform: translateX(100%); background-color: #b600f8; box-shadow: 0 0 10px #b600f8; }
+    #myCanvas { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+    /* 3D crumple overlay */
+    #canvass {
+        display: none; position: fixed; inset: 0; z-index: 100;
+        background: rgba(5,7,10,0.92); backdrop-filter: blur(8px);
+        align-items: center; justify-content: center;
+    }
+    #canvass canvas { border-radius: 8px; box-shadow: 0 0 60px rgba(0,219,231,0.25); }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 219, 231, 0.5); }
+</style>
+</head>
+<body class="text-on-background font-body-md overflow-x-hidden">
+
+<!-- Top Nav -->
+<nav class="fixed top-0 w-full z-50 flex justify-between items-center px-gutter py-4 bg-surface/30 backdrop-blur-xl border-b border-white/10 shadow-2xl">
+  <div class="flex items-center gap-8">
+    <span class="text-headline-lg font-headline-lg font-bold text-primary drop-shadow-[0_0_15px_rgba(0,219,231,0.4)] tracking-tight">HandGen</span>
+    <div class="hidden md:flex gap-6">
+      <a class="text-primary font-bold border-b-2 border-primary pb-1 text-label-caps uppercase" href="#">Studio</a>
+      <a class="text-on-surface-variant font-medium text-label-caps uppercase hover:text-primary transition-all" href="https://github.com/Fantasticlegend1000/HandGenWebServer" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+  <div class="flex items-center gap-4">
+    <button onclick="document.getElementById('submitbutton').click()" class="hidden md:flex items-center gap-2 btn-primary px-6 py-2 rounded-full text-white font-label-caps text-label-caps uppercase">
+      <span class="material-symbols-outlined text-[18px]">edit</span> Write
+    </button>
+  </div>
+</nav>
+
+<!-- Side Nav (desktop, decorative) -->
+<aside class="hidden lg:flex flex-col fixed left-0 top-0 h-screen pt-20 pb-8 w-64 bg-surface-container/20 backdrop-blur-2xl border-r border-white/10 z-40">
+  <div class="px-6 py-6 mb-4">
+    <div class="flex items-center gap-4 mb-2">
+      <div class="w-10 h-10 rounded-full bg-surface-bright flex items-center justify-center border border-white/10">
+        <span class="material-symbols-outlined text-on-surface-variant">draw</span>
+      </div>
+      <div>
+        <h2 class="text-body-md font-semibold text-on-surface">Creator Workspace</h2>
+        <p class="text-label-caps text-primary-fixed-dim uppercase">Studio</p>
+      </div>
+    </div>
+  </div>
+  <nav class="flex-1 flex flex-col gap-1">
+    <span class="flex items-center gap-3 bg-primary/10 text-primary border-r-4 border-primary px-6 py-3">
+      <span class="material-symbols-outlined">architecture</span>
+      <span class="text-label-caps uppercase">Handwriting</span>
+    </span>
+  </nav>
+</aside>
+
+<!-- Main -->
+<main class="pt-24 pb-20 lg:pl-64 min-h-screen flex flex-col lg:flex-row gap-4 lg:gap-gutter p-4 sm:p-6 lg:p-container-padding relative">
+
+  <!-- Preview -->
+  <section class="flex-1 flex flex-col lg:h-[calc(100vh-140px)] relative group">
+    <div class="absolute inset-0 bg-primary/5 rounded-2xl blur-3xl -z-10"></div>
+    <div class="flex-1 glass-panel rounded-2xl overflow-auto flex items-center justify-center p-4 sm:p-8 shadow-2xl relative min-h-[400px]">
+      <canvas id="myCanvas"></canvas>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <aside class="w-full lg:w-[400px] flex flex-col gap-6 shrink-0 lg:h-[calc(100vh-140px)] lg:overflow-y-auto pr-1 pb-8">
+
+    <!-- Text -->
+    <div class="glass-panel rounded-2xl p-6 flex flex-col gap-4">
+      <label for="comment" class="text-label-caps text-on-surface-variant uppercase tracking-widest flex items-center gap-2">
+        <span class="material-symbols-outlined text-[16px]">subject</span> Your Text
+      </label>
+      <textarea id="comment" class="glass-input w-full h-32 text-body-md resize-none p-2" placeholder="Enter text to synthesize..." style="font-family: 'Pacifico', cursive;"></textarea>
+    </div>
+
+    <!-- Settings -->
+    <div class="glass-panel rounded-2xl p-6 flex flex-col gap-6">
+      <div class="flex flex-col gap-2">
+        <label class="text-label-caps text-on-surface-variant uppercase tracking-widest flex items-center gap-2">
+          <span class="material-symbols-outlined text-[16px]">font_download</span> Handwriting Font
+        </label>
+        <div class="relative">
+          <select onchange="ChangeFont(this)" class="glass-input w-full py-3 px-2 text-body-md appearance-none cursor-pointer" style="font-family: 'Pacifico', cursive;">
+            <option class="bg-surface text-on-surface" value="'Pacifico', cursive" style="font-family:'Pacifico',cursive;">Pacifico</option>
+            <option class="bg-surface text-on-surface" value="'Architects Daughter', cursive" style="font-family:'Architects Daughter',cursive;">Architects Daughter</option>
+            <option class="bg-surface text-on-surface" value="'Caveat', cursive" style="font-family:'Caveat',cursive;">Caveat</option>
+            <option class="bg-surface text-on-surface" value="'Cookie', cursive" style="font-family:'Cookie',cursive;">Cookie</option>
+            <option class="bg-surface text-on-surface" value="'Covered By Your Grace', cursive" style="font-family:'Covered By Your Grace',cursive;">Covered By Your Grace</option>
+            <option class="bg-surface text-on-surface" value="'Gochi Hand', cursive" style="font-family:'Gochi Hand',cursive;">Gochi Hand</option>
+            <option class="bg-surface text-on-surface" value="'Great Vibes', cursive" style="font-family:'Great Vibes',cursive;">Great Vibes</option>
+            <option class="bg-surface text-on-surface" value="'Homemade Apple', cursive" style="font-family:'Homemade Apple',cursive;">Homemade Apple</option>
+          </select>
+          <span class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">expand_more</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between items-center">
+          <label for="fontsize" class="text-label-caps text-on-surface-variant uppercase tracking-widest">Font Size</label>
+          <span class="text-label-caps text-primary"><span id="slider_fontsize">20</span>px</span>
+        </div>
+        <input id="fontsize" class="slider-track mt-2" type="range" min="12" max="72" value="20" oninput="show_value3(this.value)"/>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex justify-between items-center">
+          <label for="SkewText" class="text-label-caps text-on-surface-variant uppercase tracking-widest">Skew</label>
+          <span class="text-label-caps text-primary" id="slider_skewText">0</span>
+        </div>
+        <input id="SkewText" class="slider-track mt-2" type="range" min="0" max="1" step="0.1" value="0" oninput="show_value4(this.value)"/>
+      </div>
+    </div>
+
+    <!-- AI -->
+    <div class="glass-panel rounded-2xl p-6 flex flex-col gap-6 border-l-2 border-l-secondary/50">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <span class="material-symbols-outlined text-secondary">memory</span>
+          <label for="UseAI" class="text-body-md font-semibold text-on-surface cursor-pointer">Use AI</label>
+        </div>
+        <div class="relative inline-block w-12 align-middle select-none">
+          <input id="UseAI" name="UseAI" value="True" type="checkbox" class="toggle-checkbox absolute block w-6 h-6 rounded-full appearance-none cursor-pointer z-10 opacity-0"/>
+          <label class="toggle-label block overflow-hidden h-6 rounded-full bg-surface-bright cursor-pointer relative transition-colors duration-300" for="UseAI">
+            <span class="absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform duration-300"></span>
+          </label>
+        </div>
+      </div>
+      <p class="text-label-caps text-on-surface-variant -mt-2">Neural pen strokes from a from-scratch Graves RNN. Style seeds the sampler; Bias controls neatness.</p>
+      <div id="UponAIClick" class="flex flex-col gap-5 pl-8 border-l border-white/5">
+        <div class="flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <label for="Style" class="text-label-caps text-on-surface-variant uppercase tracking-widest">Style</label>
+            <span class="text-label-caps text-secondary" id="slider_value">5</span>
+          </div>
+          <input id="Style" name="StyleSlider" class="slider-track mt-2" type="range" min="1" max="12" value="5" oninput="show_value(this.value)"/>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div class="flex justify-between items-center">
+            <label for="Bias" class="text-label-caps text-on-surface-variant uppercase tracking-widest">Bias</label>
+            <span class="text-label-caps text-secondary" id="slider_value2">5</span>
+          </div>
+          <input id="Bias" name="BiasSlider" class="slider-track mt-2" type="range" min="1" max="10" value="5" oninput="show_value2(this.value)"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload -->
+    <label for="AddFont" class="btn-glass w-full py-4 rounded-xl flex items-center justify-center gap-3 text-secondary group cursor-pointer">
+      <span class="material-symbols-outlined transition-transform group-hover:-translate-y-1">upload</span>
+      <span class="font-body-md text-body-md font-semibold">Upload Custom Font</span>
+    </label>
+    <input accept=".ttf, .otf" type="file" id="AddFont" name="upload-file" class="hidden"/>
+
+    <!-- Actions -->
+    <div class="flex gap-4 sticky bottom-0 pt-4 bg-background/80 backdrop-blur-md border-t border-white/5 mt-auto pb-2">
+      <button id="showrender" class="btn-glass flex-1 py-4 rounded-xl flex items-center justify-center gap-2 text-on-surface hover:text-white">
+        <span class="material-symbols-outlined text-[20px]">layers</span>
+        <span class="font-body-md font-semibold">Render 3D</span>
+      </button>
+      <button id="submitbutton" class="btn-primary flex-[2] py-4 rounded-xl flex items-center justify-center gap-2 text-white shadow-[0_0_20px_rgba(0,219,231,0.2)]">
+        <span class="material-symbols-outlined text-[20px]">draw</span>
+        <span class="font-headline-md text-[18px] font-bold tracking-wide">Write Now</span>
+      </button>
+    </div>
+  </aside>
+</main>
+
+<!-- 3D crumple overlay -->
+<div id="canvass"></div>
+
+<!-- Scripts: the from-scratch handwriting engine -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+<script src="{% static 'assets/three.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/gh/josephg/noisejs@master/perlin.js"></script>
+<script src="{% static 'assets/logic.js' %}"></script>
+<script src="{% static 'assets/OrbitControls.js' %}"></script>
+<!-- in-browser handwriting synthesis (pretrained Graves model via ONNX) -->
+<script>window.HW_ONNX_URL = "{% static 'assets/synthesis_network_52.onnx' %}";</script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+<script src="{% static 'assets/onnx_synthesis.js' %}"></script>
+<script src="{% static 'assets/CanvasScript.js' %}"></script>
+</body>
+</html>

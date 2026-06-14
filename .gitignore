@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+.env.*
+.mypy_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django
+*.sqlite3
+*.sqlite3-journal
+/HandGen/staticfiles/
+/HandGen/db.sqlite3
+local_settings.py
+/staticfiles/
+/media/
+
+# Node (if any tooling is added later)
+node_modules/
+
+# IDE / editor / local tooling
+.idea/
+.vscode/
+.claude/
+
+# Local scratch / temp / preview files
+.pr-body.tmp.md
+*.tmp.md
+_demo.html
+
+# Secrets — never commit credentials (GCP service account for the Stitch MCP, etc.)
+service-account.json
+service-account*.json
+*-service-account.json
+*.serviceaccount.json
+gcp-key*.json
+credentials.json
+
+# Local study notes / PDFs (not part of the project)
+Graves_LSTM_Explained.pdf
+Graves_LSTM_Explained_Vol2.pdf
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,216 @@
+
+.TextInput{
+    resize: none;
+    height:480px;
+    width:962px;
+    border-radius: 10px;
+    box-shadow: 12px 12px 2px 1px rgba(0, 0, 255, .2);
+    border: 10px solid #4c00ff;
+
+    font-size:28px;
+ }
+
+.canvaselement{
+
+
+
+
+
+
+
+
+}
+
+
+
+
+
+#Notebook {
+  height:700px;
+  width:500px;
+  word-break: break-all;
+  cursor: text;
+  border: none;
+  font-family:Pacifico;
+}
+
+
+
+
+
+.paper-content {
+  margin: 10px;
+  width: 100%;
+}
+.page-a.lines .paper-content {
+  background-image: linear-gradient(#999 0.05em, transparent 0.1em);
+  background-color: unset !important;
+  background-size: 100% 1.5em;
+}
+
+
+
+.margined .paper-content {
+  padding: 5px;
+  margin: 0px;
+  padding-left: 55px;
+}
+
+.FieldFont{
+    font-family: 'Pacifico', cursive;
+    font-size:50px;
+    vertical-align:top;
+}
+.FieldFontsList{
+    font-size:50px;
+    vertical-align:top;
+}
+body{
+    height: 1500px;
+    background: rgb(117,1,93);
+    background: linear-gradient(74deg, rgba(117,1,93,1) 35%, rgba(0,212,255,1) 100%);
+  }
+.ButtonStyle{
+
+    border-radius: 10px;
+
+    box-shadow: 12px 12px 2px 1px rgba(0, 0, 255, .2);
+    border: 3px solid #090226;
+    font-family: 'Pacifico', cursive;
+    font-size:28px;
+    background-color:#9d44eb;
+    position:relative;
+    bottom:10px;
+}
+.RadioButton{
+    background-color: white;
+    border: 1px solid #ddd;
+    -webkit-appearance: none;
+    outline: none;
+    cursor: pointer;
+    height:25px;
+    width:25px;
+    vertical-align:text-bottom;
+    margin-left: 1%;
+    margin-top: 2.5%;
+    border-radius: 50%;
+}
+.RadioButton:checked{
+    background-color: #0cb7fa;
+
+}
+
+
+.slider {
+  position:relative;
+  top:30px;
+  left:50px;
+  -webkit-appearance: none;
+  height: 15px;
+  z-index: 2;
+  border-radius: 5px;
+  background: #d3d3d3;
+  outline: none;
+  opacity: 0.7;
+  -webkit-transition: .2s;
+  transition: opacity .2s;
+}
+
+.slider:hover {
+  opacity: 1;
+
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #0040bf;
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #0040bf;
+  cursor: pointer;
+}
+.DropdownList{
+
+  border: 1px solid black;
+  width:350px;
+  padding-left: 0px;
+
+}
+.DropdownList li{
+    border: 1px solid #c4cfc7;
+    background-color:white;
+    list-style-type: none;
+}
+.DropdownList li:hover{
+    background-color:#b3b1ad;
+}
+.selectedFont{
+
+    background-color:#7d7c79;
+    border: 1px solid #c4cfc7;
+    list-style-type: none;
+
+
+}
+
+
+
+
+.ChangeFontTextClassA{
+
+    width:350px;
+    height:40px;
+    margin-top:20px;
+
+
+}
+option:hover{
+
+    background-color:#b3b1ad;
+}
+.preview{
+    border: 2px solid black;
+
+}
+input[type="file"]{
+display:none;
+
+
+}
+.inputfile{
+    border-radius: 10px;
+    box-shadow: 12px 12px 2px 1px rgba(0, 0, 255, .2);
+    border: 3px solid #090226;
+    font-family: 'Pacifico', cursive;
+    font-size:28px;
+    background-color:#9d44eb;
+
+
+
+
+}
+
+#canvass {
+    background-color: #000;
+    position:absolute;
+
+    width: 2100px;
+    height: 1000px;
+    border: 20px solid white;
+    display: none;
+    padding: 0px;
+    z-index:3;
+    top: 250px;
+    left: 500px;
+}
+
+

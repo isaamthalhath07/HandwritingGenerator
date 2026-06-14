@@ -1,0 +1,29 @@
+# Render.com Blueprint -- deploys the Django app (with the from-scratch
+# handwriting RNN) so the "Use AI" button works in production without anyone
+# running a local server.
+#
+# To deploy: push this repo to GitHub, then in the Render dashboard choose
+# "New +" -> "Blueprint" and point it at this repository. Render reads this file
+# and provisions the service. First deploy installs deps, collects static files,
+# and starts gunicorn. The free plan sleeps after ~15 min idle and wakes on the
+# next request (~30 s cold start).
+services:
+  - type: web
+    name: handgen
+    runtime: python
+    plan: free
+    # Install deps and gather static files for WhiteNoise to serve.
+    buildCommand: "pip install -r requirements.txt && python HandGen/manage.py collectstatic --noinput"
+    # The Django project lives in the HandGen/ subdirectory.
+    # timeout is generous because text synthesis (if torch is installed on a
+    # larger plan) is autoregressive and can take ~30s+ per line on CPU.
+    startCommand: "cd HandGen && gunicorn HandGen.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --timeout 180"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.9.6"
+      - key: DJANGO_DEBUG
+        value: "False"
+      # Render generates a strong secret and injects it (the dev fallback in
+      # settings.py is public and must not be used in production).
+      - key: DJANGO_SECRET_KEY
+        generateValue: true

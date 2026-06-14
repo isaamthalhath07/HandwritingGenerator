@@ -1,0 +1,14 @@
+# Optional dependency for the text-conditioned handwriting SYNTHESIS engine
+# (HandWriter/synthesis/), which writes your actual typed text using a
+# pretrained Graves model.
+#
+#   pip install -r requirements-synthesis.txt
+#
+# This is kept separate from requirements.txt because PyTorch is large (~200 MB
+# wheel, ~500 MB RAM to run) and will NOT fit a free 512 MB host. The base app
+# (requirements.txt) runs fine without it -- the "Use AI" endpoint then falls
+# back to the lightweight from-scratch NumPy model (handwriting_rnn/), which
+# draws handwriting-like strokes but does not transcribe the text.
+#
+# For hosted text-writing you need a plan with >=1 GB RAM (e.g. Render Starter).
+torch>=2,<3 ; python_version >= "3.9"
