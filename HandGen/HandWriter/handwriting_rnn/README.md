@@ -126,9 +126,11 @@ web UI this is the **Bias** slider.
   notebook canvas instead of drawing a font. The **Bias** slider controls
   neatness; the **Style** slider seeds the random sampler for variety.
 
-Because GitHub Pages is static, the AI button only has a backend when you run the
-Django app locally (`python manage.py runserver`). Without the backend it falls
-back gracefully and tells you so.
+Note: the live app runs the pretrained **synthesis** network in the browser
+(onnxruntime-web), so it writes your actual text without any backend. This
+server endpoint is only a fallback — and this from-scratch NumPy prediction
+network is its last resort, used only if the browser path and PyTorch are both
+unavailable.
 
 ## 8. Performance notes
 
