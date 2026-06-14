@@ -2,7 +2,8 @@
  * onnx_synthesis.js -- in-browser handwriting SYNTHESIS (text -> pen strokes).
  *
  * Runs a pretrained Alex Graves synthesis network entirely in the browser via
- * onnxruntime-web. No server, no Python -- so it works on static GitHub Pages.
+ * onnxruntime-web. No server or Python is needed for inference -- the model runs
+ * client-side, so the host only has to serve static files.
  *
  * The ONNX model (synthesis_network_52.onnx) and the inference recipe below are
  * adapted from the MIT-licensed pytorch-handwriting-synthesis-toolkit by
@@ -21,8 +22,8 @@
     ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/";
     ort.env.wasm.simd = true;
     // Use multiple WASM threads when the page is cross-origin isolated
-    // (coi-serviceworker on Pages / COOP+COEP headers on the server). Without
-    // SharedArrayBuffer this safely stays at 1 thread -- never breaks anything.
+    // (COOP+COEP headers enable SharedArrayBuffer). Without it this safely
+    // stays at 1 thread -- never breaks anything.
     try {
       ort.env.wasm.numThreads = (self.crossOriginIsolated && navigator.hardwareConcurrency)
         ? Math.min(4, navigator.hardwareConcurrency) : 1;
@@ -30,7 +31,7 @@
   }
 
   // The page sets window.HW_ONNX_URL (Django uses a hashed {% static %} path);
-  // default suits the static docs/ site.
+  // the default is a relative path that works on any static host.
   var MODEL_URL = window.HW_ONNX_URL || "assets/synthesis_network_52.onnx";
   var CHARSET = " !\"#%'()+,-./0123456789:;?ABCDEFGHIJKLMNOPQRSTUVWXYZ[abcdefghijklmnopqrstuvwxyz";
   var MU = [8.217162132263184, 0.1212363988161087, 0.0];
